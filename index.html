@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pozzoli · Bateria Groove</title>
+<style>
+:root{--bg:#12141a;--card:#1c1f29;--line:#2c3140;--tx:#e8eaf0;--mut:#8b91a3;--ac:#f5a623;--sn:#4aa3ff;--kk:#ff6b4a;--ok:#4cd08a}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;padding:12px;max-width:1100px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=text]{font:inherit;color:var(--tx);background:#262a37;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer;touch-action:manipulation}
+button.on{background:var(--ac);color:#111;border-color:var(--ac);font-weight:600}
+button.big{font-size:20px;padding:12px 28px;background:var(--ok);color:#06210f;border-color:var(--ok);font-weight:700}
+button.big.stop{background:#e5484d;border-color:#e5484d;color:#fff}
+.chips button{padding:7px 11px}
+label{color:var(--mut);font-size:13px;display:flex;align-items:center;gap:6px}
+input[type=range]{accent-color:var(--ac)}
+#status{font-weight:600;min-width:220px}
+#strip{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin-top:10px}
+#strip span{height:34px;border-radius:5px;background:#262a37;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);border:1px solid transparent}
+#strip span:nth-child(4n+1){margin-left:4px}
+#strip span.S{background:#1d3550;color:#9ccfff}#strip span.K{background:#54281e;color:#ffb199}
+#strip span.cur{border-color:#fff;transform:translateY(-2px)}
+.grid{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:6px 0}
+.grid span{height:38px;border-radius:5px;background:#262a37;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut)}
+.grid span:nth-child(4n+1){margin-left:5px}
+.grid span.S{background:var(--sn);color:#001a33;font-weight:700}.grid span.K{background:var(--kk);color:#2b0900;font-weight:700}
+.ex{display:flex;flex-wrap:wrap;gap:8px}
+.ex button{text-align:left;min-width:150px}.ex button small{display:block;font-family:monospace;color:var(--mut);letter-spacing:1px}
+.ex button.on small{color:#333}
+.warn{background:#2b2411;border:1px solid #5b4a14;color:#f0d68a;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.legend span{display:inline-block;padding:2px 8px;border-radius:5px;font-size:12px;margin-right:6px}
+button.big.small{font-size:16px;padding:8px 16px}
+#read.full{position:fixed;inset:0;z-index:50;overflow:auto;border-radius:0;margin:0;background:var(--bg)}
+.rhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+#read.full .rhead{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.scw{background:#f7f5ee;color:#111;border-radius:8px;padding:6px 10px;margin:8px 0;cursor:pointer;border:2px solid transparent}
+.scw.sel{border-color:var(--ac)}.scw.playing{box-shadow:0 0 0 3px var(--ok)}
+.sct{font:600 13px system-ui;color:#555}.scw svg{width:100%;height:auto;display:block}
+h1{padding-left:52px;min-height:40px;display:flex;align-items:center}
+#menu{position:fixed;top:10px;left:10px;z-index:60;width:42px;height:42px;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:#262a37}
+#menu i{display:block;width:22px;height:3px;border-radius:2px;background:var(--tx)}
+#backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;display:none}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(94vw,480px);z-index:80;background:var(--bg);border-right:1px solid var(--line);padding:12px;overflow:auto;transform:translateX(-102%);transition:transform .22s ease;box-shadow:4px 0 24px rgba(0,0,0,.5)}
+body.dopen #drawer{transform:none}body.dopen #backdrop{display:block}
+body.playing h1,body.playing .hp,body.playing #menu,body.playing #drawer,body.playing #backdrop{display:none!important}
+body.playing{padding:0}
+body.playing #read{position:fixed;inset:0;z-index:50;overflow:auto;border-radius:0;margin:0;border:0;background:var(--bg);padding:10px 14px}
+body.playing #read .rhead{position:sticky;top:0;background:var(--bg);z-index:3;justify-content:space-between}
+body.playing .scw{display:none}body.playing .scw.show{display:block;margin-top:14px}
+body.playing .scw .sct{font-size:16px}
+body.playing #bpm2{width:min(46vw,360px);height:34px}body.playing #bpmv2{font-size:20px}
+body.playing #read label{font-size:16px}
+@media(max-width:600px){.grid span,#strip span{font-size:10px}}
+</style>
+</head>
+<body>
+<button id="menu" aria-label="Menu" title="Menu"><i></i><i></i><i></i></button>
+<h1>🥁 Pozzoli · Bateria Groove</h1>
+<div class="sub hp">Pozzoli · Ditado rítmico · Séries 1 e 2 (livro p.22–23) · groove + bumbo tocando o ritmo da série, caixa nos tempos 2 e 4 · acorde estático nos 12 tons</div>
+
+<div class="card" id="read">
+  <div class="rhead">
+    <h2 class="hp" style="margin:0">Modo leitura · partituras</h2>
+    <button id="fs" class="hp">⛶ Tela cheia</button>
+    <select id="view" class="hp"><option value="one">Ritmo (linha única)</option><option value="kit">Caixa + bombo (pauta)</option></select>
+    <span id="rpages" class="row chips hp"></span>
+    <button id="play2" class="big small">▶ Tocar</button><span id="status2" style="font-weight:600"></span>
+    <label>BPM <input type="range" id="bpm2" min="50" max="200" value="100"><b id="bpmv2">100</b></label>
+    <label class="hp"><input type="checkbox" id="whole2" checked> página toda</label>
+  </div>
+  <div id="scores"></div>
+</div>
+
+
+<div id="backdrop"></div>
+<aside id="drawer">
+<div class="row" style="justify-content:space-between;margin-bottom:10px"><b style="font-size:16px">Funções</b><button id="dclose">✕ Fechar</button></div>
+<div class="card">
+  <div class="row">
+    <button id="play" class="big">▶ Tocar</button>
+    <div id="status">Parado</div>
+    <label>BPM <input type="range" id="bpm" min="50" max="200" value="100"><b id="bpmv">100</b></label>
+  </div>
+  <div id="strip"></div>
+  <div class="legend" style="margin-top:8px"><span style="background:#1d3550;color:#9ccfff">S = caixa</span><span style="background:#54281e;color:#ffb199">K = bombo</span></div>
+</div>
+
+<div class="card"><h2>Ritmo</h2><div id="styles" class="row chips"></div></div>
+
+<div class="card">
+  <h2>Acorde estático</h2>
+  <div class="row" style="margin-bottom:8px"><select id="chord"></select>
+    <label><input type="checkbox" id="chordOn" checked> tocar acorde</label>
+    <label>vol <input type="range" id="vc" min="0" max="1" step=".05" value=".5"></label></div>
+  <div id="keys" class="row chips"></div>
+</div>
+
+<div class="card">
+  <h2>Exercício · Pozzoli</h2>
+  <div class="warn">Série 1 (livro p.22 / PDF p.18) veio do seu MIDI, mesma contagem do livro: 10 em 2/4, 20 em 3/4, 15 em 4/4. Série 2 (livro p.23 / PDF p.19) eu li do PDF: 10, 15 e 20. Confira a Série 2 no livro.</div>
+  <div id="pages" class="row chips" style="margin-bottom:8px"></div>
+  <div id="exlist" class="ex" style="margin-bottom:10px"></div>
+  <div class="row">
+    <label>Como dividir
+      <select id="mode">
+        <option value="pozzoli">Pozzoli: bumbo = ritmo da série · caixa nos tempos 2 e 4</option>
+        <option value="altnote">Mescla nota a nota (caixa, bombo, caixa…)</option>
+        <option value="altbeat">Mescla por pulso (1 e 3 caixa · 2 e 4 bombo)</option>
+        <option value="altbar">Mescla por compasso</option>
+        <option value="snare">Só caixa</option>
+        <option value="kick">Só bombo</option>
+      </select></label>
+    <label>Groove antes <select id="gbars"><option>1</option><option>2</option><option selected>4</option><option>8</option></select> comp.</label>
+    <label>Repetir exercício <select id="reps"><option>1</option><option selected>2</option><option>4</option><option>8</option></select>×</label>
+    <label><input type="checkbox" id="whole" checked> tocar a página toda em sequência</label>
+    <label><input type="checkbox" id="hatOn" checked> manter chimbal/ride no exercício</label>
+    <label>vol bateria <input type="range" id="vd" min="0" max="1" step=".05" value=".9"></label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Editor do exercício</h2>
+  <div class="row" style="margin-bottom:6px">
+    <input type="text" id="exname" placeholder="Nome (ex.: pág. 20 nº 1)" style="flex:1;min-width:160px">
+    <label>Fórmula <select id="exbeats"><option value="2">2/4</option><option value="3">3/4</option><option value="4">4/4</option></select></label><label>Compassos <select id="exbars"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <button id="exnew">+ Novo</button><button id="exdup">Duplicar</button><button id="exclr">Limpar</button><button id="exdel">Excluir</button>
+  </div>
+  <div id="egrid"></div>
+  <input type="text" id="extext" style="width:100%;font-family:monospace;letter-spacing:2px" placeholder="x...x.x.x...x.x.">
+  <div class="sub" style="margin-top:6px">Cada tempo tem 4 quadradinhos (semicolcheias). Fórmula 2/4 = 8, 3/4 = 12, 4/4 = 16 por compasso. Salva sozinho neste aparelho.</div>
+  <div class="row"><button id="exp">Exportar exercícios</button><button id="imp">Importar</button><button id="rst">Voltar à série do MIDI</button><input type="file" id="file" accept=".json" hidden></div>
+</div>
+
+</aside>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const NOTES=["C","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const CH=[
+ {n:"maj7",lab:(r)=>r+"maj7 / "+r+"7M",iv:[4,7,11,16]},
+ {n:"7",lab:(r)=>r+"7",iv:[4,7,10,16]},
+ {n:"7(13)",lab:(r)=>r+"7(13)",iv:[4,10,16,21]},
+ {n:"7(b13)",lab:(r)=>r+"7(b13)",iv:[4,10,16,20]},
+ {n:"7(b9)",lab:(r)=>r+"7(b9)",iv:[4,7,10,13]},
+ {n:"7(#9)",lab:(r)=>r+"7(#9)",iv:[4,7,10,15]},
+ {n:"7(#11)",lab:(r)=>r+"7(#11)",iv:[4,10,16,18]},
+ {n:"sus4/7(9)",lab:(r)=>r+"sus4/7(9)",iv:[5,7,10,14]}
+];
+// k bumbo, s caixa, r aro, h chimbal (o=aberto), d ride, b sino, p chimbal pedal
+const ST={
+ "Pop":{bpm:100,k:"x.......x.x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x."},
+ "Rock":{bpm:120,k:"x.x.....x.x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.o."},
+ "Funk":{bpm:98,k:"x..x......x.x...",s:"....x..g.g..x..g",h:"XxxxXxxxXxxxXxxx"},
+ "Soul":{bpm:84,sw8:.58,k:"x.....x...x.....",s:"....x.......x..g",h:"x.x.x.x.x.x.x.x."},
+ "Jazz":{bpm:140,sw8:.667,d:"x...x.x.x...x.x.",p:"....x.......x...",k:"g...g...g...g...",s:"..........g....."},
+ "Bossa nova":{bpm:126,k:"x.....x.x.....x.",r:"x..x..x...x..x..",h:"x.x.x.x.x.x.x.x.",p:"....x.......x..."},
+ "Samba":{bpm:100,k:"x...x...x...x...",r:"x.xx.x.xx.x.xx.x",h:"x.x.x.x.x.x.x.x."},
+ "Chorinho":{bpm:100,k:"x...x...x...x...",r:"....x.......x...",h:"x.xxx.xxx.xxx.xx"},
+ "Arrocha":{bpm:84,k:"x..x..x.x..x..x.",r:"....x.......x...",h:"x.x.x.x.x.x.x.x."},
+ "Piseiro":{bpm:150,k:"x...x...x...x...",s:"....x..g....x..g",h:"..x...x...x...x."},
+ "Forró":{bpm:120,k:"x.......x.......",s:"....g..x....g..x",h:"x.xxx.xxx.xxx.xx"},
+ "Baião":{bpm:100,k:"x.....x.x.....x.",r:"..x...x...x...x.",h:"x.x.x.x.x.x.x.x."},
+ "Ijexá":{bpm:92,sw8:.6,k:"x.......x.......",s:"....g.......g...",h:"x.x.x.x.x.x.x.x.",b:"x.x.x..x.x.x..x."},
+ "Axé":{bpm:112,k:"x...x...x...x...",s:"....x.x.....x.x.",h:"x.xxx.xxx.xxx.xx",b:"x.......x......."}
+};
+const SERIE=[[2,"x---x---x---...."],[2,"x---x-x-x---...."],[2,"x-x-x---x---...."],[2,"x-x-x-x-x-......"],[2,"x-x-x-x-x---x-.."],[2,"x---x-x-x-x-x-.."],[2,"x-x-x---x---x-.."],[2,"x-x-x-x-x-x-x-.."],[2,"x---x-x-x---x-.."],[2,"x-------x-x-x-.."],[3,"x---x---x---x---........"],[3,"x---x---x-x-x---........"],[3,"x---x-x-x---x---........"],[3,"x-x-x---x---x---........"],[3,"x---x-x-x-x-x-.........."],[3,"x-x-x---x-x-x-.........."],[3,"x-x-x-x-x---x-.........."],[3,"x-x-x-x-x-x-x-.........."],[3,"x-x-x---x---x-x-x-......"],[3,"x-x-x---x-x-x-x-x-......"],[3,"x---x---x-x-x-x-x-......"],[3,"x-x-x-x-x-x-x-x-x-......"],[3,"x-------x-x-x-.........."],[3,"x-------x-x-x-x-x-......"],[3,"x-----------x-x-x-......"],[3,"x---x-x-x-x-x-------x-.."],[3,"x-------x---x-x-x-x-x-.."],[3,"x-x-x-x-x-x-x-------x-.."],[3,"x-----------x-x-x-x-x-.."],[3,"x-x-x-x-x-x-x-x-x-x-x-.."],[4,"x---x---x---x---x---............"],[4,"x---x---x---x-x-x---............"],[4,"x---x---x-x-x---x---............"],[4,"x---x-x-x---x---x---............"],[4,"x-x-x---x---x---x---............"],[4,"x---x---x-x-x-x-x---............"],[4,"x-x-x-x-x---x---x---............"],[4,"x---x-x-x---x-x-x---............"],[4,"x---x-x-x-x-x---x---............"],[4,"x-x-x---x-x-x---x---............"],[4,"x-x-x-x-x-x-x-x-x-.............."],[4,"x-------x---x---x-.............."],[4,"x-------x---x-x-x-.............."],[4,"x-------x-x-x-x-x-.............."],[4,"x-------x---x---x-x-x-x-x-......"]];
+const SERIE2=[[2,"x---xxxxx-......"],[2,"xxxxx---x-......"],[2,"x-x-xxxxx-......"],[2,"xxxxx-x-x-......"],[2,"xxxxxxxxx-......"],[2,"x---x---xxxxx-.."],[2,"x---xxxxx-x-x-.."],[2,"xxxxx---x-x-x-.."],[2,"x---x-x-xxxxx-.."],[2,"x-x-x---xxxxx-.."],[3,"x---x---xxxxx-.........."],[3,"x---xxxxx---x-.........."],[3,"xxxxx---x---x-.........."],[3,"x---xxxxxxxxx-.........."],[3,"x---x-x-xxxxx-.........."],[3,"x-x-x---xxxxx-.........."],[3,"xxxxxxxxx-x-x-.........."],[3,"x---xxxxx-x-x-.........."],[3,"xxxxx---xxxxx-.........."],[3,"xxxxx---x-x-x-.........."],[3,"xxxxx-x-x-x-x-.........."],[3,"x-x-x-x-xxxxx-.........."],[3,"xxxxx-x-xxxxx-.........."],[3,"x-x-xxxxx-x-x-.........."],[3,"x-------x-x-xxxxx-......"],[4,"x---xxxxx---xxxxx-.............."],[4,"x---x-x-x---xxxxx-.............."],[4,"x---xxxxx---x-x-x-.............."],[4,"x-x-x---xxxxx---x-.............."],[4,"x---x---x-x-xxxxx-.............."],[4,"x-x-xxxxx---x-x-x-.............."],[4,"x-x-x-x-x---xxxxx-.............."],[4,"x---x-x-x-x-xxxxx-.............."],[4,"x---x-x-xxxxx-x-x-.............."],[4,"x-x-xxxxx-x-xxxxx-.............."],[4,"xxxxx-x-xxxxx-x-x-.............."],[4,"x-x-x-x-x-x-xxxxx-.............."],[4,"x-x-x-x-xxxxx-x-x-.............."],[4,"x-x-xxxxxxxxx-x-x-.............."],[4,"xxxxx-x-x-x-xxxxx-.............."],[4,"x-------x---x---x---xxxxx-......"],[4,"x-------x---x-x-x---xxxxx-......"],[4,"x-------x-x-x-x-x---xxxxx-......"],[4,"x-------xxxxx-x-x---x-x-x-......"],[4,"x-------.xxxxxxxx-x-x-x-x-......"]];
+const PAGES=[{k:22,t:"Série 1",pdf:18,src:SERIE},{k:23,t:"Série 2",pdf:19,src:SERIE2}];
+function models(){const d={};PAGES.forEach(pg=>{const cnt={};d[pg.k]=pg.src.map(([bt,p])=>{cnt[bt]=(cnt[bt]||0)+1;const ex={n:bt+"/4 · nº "+cnt[bt],beats:bt,bars:2,p:p.replace(/x/g,"1").replace(/\./g,"0")};return fixP(ex);});});return d;}
+let S={view:"one",style:"Pop",bpm:100,key:0,ch:0,mode:"pozzoli",reps:2,gBars:4,hatOn:true,chordOn:true,page:22,sel:0,whole:true,vd:.9,vc:.5};
+let D=models();
+try{const j=JSON.parse(localStorage.getItem("pozzoliDrum.v4")||"null");if(j){Object.assign(S,j.S||{});if(j.D){D=j.D;for(const pg in D)D[pg].forEach(fixP);}}}catch(e){}
+function save(){try{localStorage.setItem("pozzoliDrum.v4",JSON.stringify({S,D}));}catch(e){}}
+
+// ---------- audio ----------
+let ctx,comp,out,drumG,chordG,noiseBuf;
+function ensure(){
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+ if(ctx.state==="suspended")ctx.resume();
+}
+function session(){out=ctx.createGain();out.connect(comp);drumG=ctx.createGain();drumG.gain.value=S.vd;drumG.connect(out);chordG=ctx.createGain();chordG.gain.value=S.vc;chordG.connect(out);}
+function nz(t,o){const s=ctx.createBufferSource();s.buffer=noiseBuf;let n=s;
+ const f=(type,fr,q)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=fr;if(q)x.Q.value=q;n.connect(x);n=x;};
+ if(o.hp)f("highpass",o.hp);if(o.bp)f("bandpass",o.bp,o.bq||1);if(o.lp)f("lowpass",o.lp);
+ const g=ctx.createGain();g.gain.setValueAtTime(o.v,t);g.gain.exponentialRampToValueAtTime(.001,t+o.dec);n.connect(g);g.connect(drumG);s.start(t,Math.random()*.5);s.stop(t+o.dec+.02);}
+function tone(t,type,f0,f1,dec,v){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dec);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);o.connect(g);g.connect(drumG);o.start(t);o.stop(t+dec+.02);}
+const V={
+ K:(t,v)=>{tone(t,"sine",140,45,.22,v);nz(t,{lp:900,dec:.02,v:.25*v});},
+ S:(t,v)=>{nz(t,{hp:1500,dec:.16,v:.7*v});tone(t,"triangle",220,150,.1,.5*v);},
+ R:(t,v)=>{tone(t,"square",820,0,.03,.2*v);nz(t,{bp:2000,bq:2,dec:.04,v:.5*v});},
+ H:(t,v)=>nz(t,{hp:7000,dec:.05,v:.45*v}),
+ O:(t,v)=>nz(t,{hp:6500,dec:.28,v:.4*v}),
+ P:(t,v)=>nz(t,{hp:5000,lp:9000,dec:.04,v:.25*v}),
+ D:(t,v)=>{nz(t,{hp:6000,dec:.35,v:.3*v});tone(t,"triangle",3100,0,.2,.05*v);},
+ B:(t,v)=>{tone(t,"square",587,0,.2,.1*v);tone(t,"square",845,0,.2,.1*v);}
+};
+const VEL={x:.8,X:1.1,g:.3,o:.8};
+const MAP={k:"K",s:"S",r:"R",h:"H",d:"D",b:"B",p:"P"};
+function chordAt(t,dur){
+ const c=CH[S.ch],k=S.key,notes=[36+k,...c.iv.map(i=>48+k+i)];
+ notes.forEach((m,i)=>{
+  const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(),s=t+i*.012;
+  o.type=i?"triangle":"sine";o.frequency.value=440*Math.pow(2,(m-69)/12);f.type="lowpass";f.frequency.value=2200;
+  const pk=i?.12:.22;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(pk,s+.03);g.gain.setValueAtTime(pk,t+dur*.8);g.gain.linearRampToValueAtTime(0,t+dur*.98);
+  o.connect(f);f.connect(g);g.connect(chordG);o.start(s);o.stop(t+dur);
+ });
+}
+
+// ---------- sequência ----------
+let playing=false,timer=0,nextT=0,step=0,barIdx=0,seq=[],dirty=true,uiQ=[];
+const sd=()=>60/S.bpm/4;
+const curEx=()=>(D[S.page]||[])[S.sel];
+function buildSeq(){
+ seq=[];const list=D[S.page]||[];const exs=S.whole?list:(curEx()?[curEx()]:[]);
+ const gl=((exs[0]&&exs[0].beats)||4)*4;for(let i=0;i<S.gBars;i++)seq.push({t:"g",len:gl});
+ exs.forEach((e,xi)=>{for(let r=0;r<S.reps;r++)for(let b=0;b<e.bars;b++)seq.push({t:"e",e,ei:S.whole?xi:S.sel,rep:r,b,name:e.n,len:(e.beats||4)*4});});
+}
+function limb(mode,hit,st,bar,rep){
+ if(mode==="pozzoli")return"K";
+ if(mode==="snare")return"S";if(mode==="kick")return"K";
+ if(mode==="altnote")return hit%2?"K":"S";
+ if(mode==="altbeat")return(st>>2)%2?"K":"S";
+ return(rep+bar)%2?"K":"S";
+}
+function exHit(e,bar,st){const i=bar*(e.beats||4)*4+st;if(e.p[i]!=="1")return null;let n=0;for(let j=0;j<i;j++)if(e.p[j]==="1")n++;return n;}
+function doStep(t){
+ if(step===0){if(dirty||barIdx>=seq.length){if(dirty){buildSeq();barIdx=0;dirty=false;}else barIdx=0;}}
+ const b=seq[barIdx],st=ST[S.style];
+ const sw8=st.sw8||.5;let off=0;if(sw8!==.5&&step%4===2)off=(sw8*4-2)*sd();
+ const T=t+off;
+ if(step===0&&S.chordOn)chordAt(t,sd()*b.len);
+ const ex=b.t==="e";let label=".";
+ for(const key in MAP){
+  if(ex&&(key==="k"||key==="s"||key==="r"))continue;
+  if(ex&&!S.hatOn)continue;
+  const pat=st[key];if(!pat)continue;const c=pat[step];if(c==="."||c===undefined)continue;
+  let v=key==="h"&&c==="o"?"O":MAP[key];V[v](T,VEL[c]||.8);
+  if(!ex){if(key==="k")label="K";else if(key==="s"&&label!=="K")label="S";}
+ }
+ if(ex){const h=exHit(b.e,b.b,step);if(h!==null){const l=limb(S.mode,h,step,b.b,b.rep);V[l](T,.95);label=l;}
+  if(S.mode==="pozzoli"&&step%4===0&&(step>>2)%2===1){V.S(T,.95);if(label===".")label="S";}}
+ uiQ.push({t:T,step,label,bar:barIdx,b});
+ // próximo
+ step++;if(step>=b.len){step=0;barIdx++;}
+}
+function tick(){
+ while(nextT<ctx.currentTime+.15){const keep=step;doStep(nextT);nextT+=sd();}
+ timer=setTimeout(tick,25);
+}
+// pré-cálculo do strip do compasso (para mostrar S/K)
+function stripFor(b){
+ const st=ST[S.style],a=[];
+ for(let i=0;i<b.len;i++){let l=".";
+  if(b.t==="g"){if(st.k&&"xXg".includes(st.k[i]))l="K";else if(st.s&&"xXg".includes(st.s[i]))l="S";}
+  else{const h=exHit(b.e,b.b,i);if(h!==null)l=limb(S.mode,h,i,b.b,b.rep);if(S.mode==="pozzoli"&&l==="."&&i%4===0&&(i>>2)%2===1)l="S";}
+  a.push(l);}
+ return a;
+}
+let lastBar=-1;
+function raf(){
+ if(!playing)return;
+ while(uiQ.length&&uiQ[0].t<=ctx.currentTime){
+  const e=uiQ.shift();
+  if(e.bar!==lastBar||e.step===0){lastBar=e.bar;paintStrip(stripFor(e.b));
+   const total=seq.length;
+   setStatus((e.b.t==="g"?"Groove · compasso "+(e.bar+1):"Exercício: "+e.b.name+" · rep "+(e.b.rep+1)+"/"+S.reps)+"  ("+(e.bar+1)+"/"+total+")");}
+  [...$("#strip").children].forEach((c,i)=>c.classList.toggle("cur",i===e.step));cursor(e);
+ }
+ requestAnimationFrame(raf);
+}
+function paintStrip(a){const sp=$("#strip");while(sp.children.length<a.length)sp.appendChild(document.createElement("span"));while(sp.children.length>a.length)sp.lastChild.remove();sp.style.gridTemplateColumns="repeat("+a.length+",1fr)";[...$("#strip").children].forEach((c,i)=>{c.className=a[i]==="S"||a[i]==="K"?a[i]:"";c.textContent=a[i]==="."?"":a[i];});}
+function setStatus(t){$("#status").textContent=t;$("#status2").textContent=t;}
+function setPlayUI(on){document.body.classList.toggle("playing",on);if(on)openDrawer(false);[$("#play"),$("#play2")].forEach(b=>{b.textContent=on?"■ Parar":"▶ Tocar";b.classList.toggle("stop",on);});if(!on)setStatus("Parado");}
+function openDrawer(v){document.body.classList.toggle("dopen",v);}
+function showEx(e){const sc=$("#scores");[...sc.children].forEach(w=>w.classList.remove("show"));let ei=e.b.ei;
+ if(ei===undefined){for(let i=e.bar;i<seq.length;i++)if(seq[i].t==="e"){ei=seq[i].ei;break;}}
+ if(ei!==undefined&&sc.children[ei])sc.children[ei].classList.add("show");}
+function clearCursor(){document.querySelectorAll(".cu").forEach(r=>r.setAttribute("opacity","0"));document.querySelectorAll(".scw.playing").forEach(w=>w.classList.remove("playing"));}
+function cursor(e){
+ clearCursor();showEx(e);const d=e.b;if(d.t!=="e")return;
+ const g=lay[d.ei]&&lay[d.ei][d.b],r=document.getElementById("cu"+d.ei);if(!g||!r)return;
+ r.setAttribute("x",g.x+e.step*g.sw-1);r.setAttribute("y",g.y);r.setAttribute("width",g.sw+2);r.setAttribute("height",g.h);r.setAttribute("opacity",".35");
+ const w=$("#scores").children[d.ei];if(w){w.classList.add("playing");if(e.step===0&&d.b===0&&!document.body.classList.contains("playing"))w.scrollIntoView({block:"nearest",behavior:"smooth"});}
+}
+function play(){
+ ensure();session();playing=true;step=0;barIdx=0;dirty=true;nextT=ctx.currentTime+.08;uiQ=[];lastBar=-1;
+ setPlayUI(true);tick();requestAnimationFrame(raf);
+}
+function stop(){
+ playing=false;clearTimeout(timer);if(out){out.gain.setTargetAtTime(0,ctx.currentTime,.03);}
+ setPlayUI(false);clearCursor();
+ [...$("#strip").children].forEach(c=>{c.className="";c.textContent="";});
+}
+$("#play").onclick=$("#play2").onclick=()=>playing?stop():play();
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();$("#play").click();}});
+const touch=()=>{dirty=true;save();};
+
+// ---------- notação ----------
+let lay={};
+function fixP(e){
+ const L=(e.beats||4)*4,n=e.bars*L,a=e.p.padEnd(n,"0").slice(0,n).split("");
+ for(let b=0;b<e.bars;b++){const o=b*L;
+  for(let i=0;i<L;i++)if(a[o+i]==="-"){const pv=i?a[o+i-1]:"0";if(pv!=="1"&&pv!=="-")a[o+i]="0";}
+  for(let i=0;i<L;i++)if(a[o+i]==="1"&&!(i+1<L&&a[o+i+1]==="-")){let j=i+1;while(j<L&&a[o+j]==="0"){a[o+j]="-";j++;}}
+ }
+ e.p=a.join("");return e;
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function splitDur(pos,d,rest){const out=[],vals=rest?[16,12,8,4,2,1]:[16,12,8,6,4,3,2,1];
+ while(d>0){let pick=1;for(const v of vals){if(v>d)continue;if((v===16||v===12)&&pos!==0)continue;if(v===8&&pos%8!==0)continue;if((v===6||v===4)&&pos%4!==0)continue;if((v===3||v===2)&&pos%2!==0)continue;pick=v;break;}
+  out.push([pos,pick]);pos+=pick;d-=pick;}
+ return out;}
+function barPieces(e,b){
+ const L=(e.beats||4)*4,a=e.p.slice(b*L,b*L+L),P=[];let i=0;
+ while(i<L){
+  if(a[i]==="1"){let d=1;while(i+d<L&&a[i+d]==="-")d++;
+   const h=exHit(e,b,i),l=S.view==="kit"?limb(S.mode,h,i,b,0):"S";
+   splitDur(i,d,false).forEach((pp,k)=>P.push({pos:pp[0],d:pp[1],n:true,tie:k>0,l}));i+=d;}
+  else{let d=1;while(i+d<L&&a[i+d]!=="1")d++;
+   splitDur(i,d,true).forEach(pp=>P.push({pos:pp[0],d:pp[1],n:false}));i+=d;}
+ }
+ return P;}
+function scoreSVG(e,ei){
+ const kit=S.view==="kit",L=(e.beats||4)*4,per=Math.min(2,e.bars),rows=Math.ceil(e.bars/2);
+ const W=1000,left=70,right=16,bw=(W-left-right)/per,pad=14,sw=(bw-2*pad)/L,rh=kit?116:96;
+ let s="";lay[ei]=[];const K="#111";
+ for(let r=0;r<rows;r++){
+  const top=r*rh+36,ly=r*rh+60;
+  const sY=kit?top+15:ly,kY=kit?top+35:ly,cy=kit?top+20:ly,stemTop=kit?top-16:ly-32,bot=kit?top+40:ly;
+  const yA=kit?top:ly-10,hh=kit?40:20,cu0=stemTop-6,cu1=bot+10;
+  s+=`<rect x="14" y="${yA}" width="4" height="${hh}" fill="${K}"/><rect x="22" y="${yA}" width="4" height="${hh}" fill="${K}"/>`;
+  if(r===0){const nx=kit?top+19:ly-2,dx=kit?top+39:ly+20;
+   s+=`<text x="46" y="${nx}" font-size="${kit?24:22}" font-weight="800" text-anchor="middle" fill="${K}" font-family="Georgia,serif">${e.beats||4}</text><text x="46" y="${dx}" font-size="${kit?24:22}" font-weight="800" text-anchor="middle" fill="${K}" font-family="Georgia,serif">4</text>`;}
+  for(let k=0;k<per;k++){
+   const b=r*2+k;if(b>=e.bars)break;
+   const bx=left+k*bw;lay[ei][b]={x:bx+pad,y:cu0,h:cu1-cu0,sw};
+   if(kit){for(let q=0;q<5;q++)s+=`<line x1="${bx}" x2="${bx+bw}" y1="${top+q*10}" y2="${top+q*10}" stroke="#333"/>`;}
+   else s+=`<line x1="${bx}" x2="${bx+bw}" y1="${ly}" y2="${ly}" stroke="#333"/>`;
+   s+=`<line x1="${bx+bw}" x2="${bx+bw}" y1="${yA}" y2="${yA+hh}" stroke="${K}" stroke-width="${b===e.bars-1?1:1.4}"/>`;
+   if(b===e.bars-1)s+=`<rect x="${bx+bw+2}" y="${yA}" width="4" height="${hh}" fill="${K}"/>`;
+   for(let q=0;q<(e.beats||4);q++)s+=`<text x="${bx+pad+4*sw*q+2}" y="${bot+24}" font-size="12" fill="#777" font-family="system-ui">${q+1}</text>`;
+   const HX=p=>bx+pad+p*sw+7,P=barPieces(e,b);
+   const groups=[];let cur=null;
+   P.forEach(p=>{if(p.n&&p.d<=3){if(cur&&cur.end===p.pos&&Math.floor(cur.last.pos/4)===Math.floor(p.pos/4)){cur.items.push(p);cur.end=p.pos+p.d;cur.last=p;}else{cur={items:[p],end:p.pos+p.d,last:p};groups.push(cur);}}else cur=null;});
+   const beamed=new Set();groups.forEach(g=>{if(g.items.length>1)g.items.forEach(p=>beamed.add(p));});
+   let prevN=null;
+   P.forEach(p=>{
+    const hx=HX(p.pos);
+    if(!p.n){
+     if(kit&&S.mode==="pozzoli"&&p.pos%8===4&&p.d<=4)return;
+     const xr=hx;
+     if(p.d===L&&p.pos===0){const xc=bx+bw/2;s+=kit?`<rect x="${xc-7}" y="${top+10}" width="14" height="5" fill="${K}"/>`:`<rect x="${xc-7}" y="${ly}" width="14" height="5" fill="${K}"/>`;}
+     else if(p.d===16)s+=kit?`<rect x="${xr-7}" y="${top+10}" width="14" height="5" fill="${K}"/>`:`<rect x="${xr-7}" y="${ly}" width="14" height="5" fill="${K}"/>`;
+     else if(p.d>=8)s+=`<rect x="${xr-7}" y="${cy-5}" width="14" height="5" fill="${K}"/>`+(p.d===12?`<circle cx="${xr+11}" cy="${cy-9}" r="1.8" fill="${K}"/>`:"");
+     else if(p.d===4)s+=`<polyline points="${xr-3},${cy-13} ${xr+3},${cy-6} ${xr-3},${cy+2} ${xr+3},${cy+10}" fill="none" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`;
+     else{s+=`<circle cx="${xr-2}" cy="${cy-6}" r="2.6" fill="${K}"/><line x1="${xr+3}" y1="${cy-9}" x2="${xr-3}" y2="${cy+10}" stroke="${K}" stroke-width="2"/>`;
+      if(p.d===1)s+=`<circle cx="${xr-4}" cy="${cy+1}" r="2.6" fill="${K}"/>`;}
+     return;}
+    const hy=p.l==="K"?kY:sY,sx=hx+5.4,open=p.d>=8;
+    s+=`<ellipse cx="${hx}" cy="${hy}" rx="6.4" ry="4.6" transform="rotate(-18 ${hx} ${hy})" fill="${open?"#f7f5ee":K}" stroke="${K}" stroke-width="1.6"/>`;
+    if(p.d!==16)s+=`<line x1="${sx}" x2="${sx}" y1="${hy-1}" y2="${stemTop}" stroke="${K}" stroke-width="1.5"/>`;
+    if(p.d===3||p.d===6||p.d===12)s+=`<circle cx="${hx+12}" cy="${kit?hy:hy-5}" r="1.9" fill="${K}"/>`;
+    if(!beamed.has(p)&&p.d<=3){s+=`<path d="M${sx},${stemTop} q9,6 7,17" fill="none" stroke="${K}" stroke-width="2"/>`;if(p.d===1)s+=`<path d="M${sx},${stemTop+6} q9,6 7,17" fill="none" stroke="${K}" stroke-width="2"/>`;}
+    if(p.tie&&prevN){const x1=prevN.x,x2=hx,yy=hy+8;s+=`<path d="M${x1+2},${yy} Q${(x1+x2)/2},${yy+9} ${x2-2},${yy}" fill="none" stroke="${K}" stroke-width="1.4"/>`;}
+    prevN={x:hx};p.x=hx;
+   });
+   if(kit&&S.mode==="pozzoli"){for(let bt=1;bt<(e.beats||4);bt+=2){const pos=bt*4,hx=HX(pos),sx=hx+5.4,has=P.some(p=>p.n&&p.pos===pos);
+    s+=`<ellipse cx="${hx}" cy="${sY}" rx="6.4" ry="4.6" transform="rotate(-18 ${hx} ${sY})" fill="${K}" stroke="${K}" stroke-width="1.6"/>`;
+    if(!has)s+=`<line x1="${sx}" x2="${sx}" y1="${sY-1}" y2="${stemTop}" stroke="${K}" stroke-width="1.5"/>`;}}
+   groups.forEach(g=>{if(g.items.length<2)return;const it=g.items,x1=HX(it[0].pos)+5.4,x2=HX(it[it.length-1].pos)+5.4;
+    s+=`<rect x="${x1}" y="${stemTop}" width="${x2-x1+1.5}" height="4.5" fill="${K}"/>`;
+    it.forEach((p,i)=>{if(p.d!==1)return;const x=HX(p.pos)+5.4,nx=it[i+1]&&it[i+1].d===1?HX(it[i+1].pos)+5.4:null;
+     if(nx)s+=`<rect x="${x}" y="${stemTop+7}" width="${nx-x}" height="3.5" fill="${K}"/>`;
+     else if(!(it[i-1]&&it[i-1].d===1)){const dir=it[i+1]?1:-1;s+=`<rect x="${dir>0?x:x-9}" y="${stemTop+7}" width="9" height="3.5" fill="${K}"/>`;}});
+   });
+  }
+ }
+ const tot=rows*rh+10;
+ return `<svg viewBox="0 0 ${W} ${tot}" xmlns="http://www.w3.org/2000/svg">${s}<rect class="cu" id="cu${ei}" x="0" y="0" width="0" height="0" rx="3" fill="#f5a623" opacity="0"/></svg>`;
+}
+function renderScores(){
+ const el=$("#scores");if(!el)return;el.innerHTML="";lay={};
+ (D[S.page]||[]).forEach((e,i)=>{const w=document.createElement("div");w.className="scw"+(i===S.sel?" sel":"");
+  w.innerHTML='<div class="sct">'+esc(e.n)+'</div>'+scoreSVG(e,i);
+  w.onclick=()=>{S.sel=i;renderEx();renderEditor();touch();};el.appendChild(w);});
+}
+
+// ---------- UI ----------
+for(let i=0;i<16;i++)$("#strip").appendChild(document.createElement("span"));
+function renderStyles(){const el=$("#styles");el.innerHTML="";Object.keys(ST).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.className=n===S.style?"on":"";
+ b.onclick=()=>{S.style=n;setBpm(ST[n].bpm);renderStyles();touch();};el.appendChild(b);});}
+function renderKeys(){const el=$("#keys");el.innerHTML="";NOTES.forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.className=i===S.key?"on":"";b.onclick=()=>{S.key=i;renderKeys();renderChordSel();save();};el.appendChild(b);});}
+function renderChordSel(){const s=$("#chord");s.innerHTML="";CH.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=c.lab(NOTES[S.key]);s.appendChild(o);});s.value=S.ch;}
+$("#chord").onchange=e=>{S.ch=+e.target.value;save();};
+function renderPages(){["#pages","#rpages"].forEach(id=>{const el=$(id);el.innerHTML="";PAGES.forEach(pg=>{const b=document.createElement("button");b.textContent=pg.t+" · p."+pg.k;b.title="Livro p."+pg.k+" · PDF p."+pg.pdf;b.className=pg.k===S.page?"on":"";b.onclick=()=>{S.page=pg.k;S.sel=0;renderPages();renderEx();renderEditor();touch();};el.appendChild(b);});});}
+function showC(e){return show(e).replace(/-/g,".");}
+function show(e){const L=(e.beats||4)*4;return e.p.replace(/1/g,"x").replace(/0/g,".").match(new RegExp(".{1,"+L+"}","g")).join(" ");}
+function renderEx(){renderEx0();renderScores();}
+function renderEx0(){const el=$("#exlist");el.innerHTML="";const l=D[S.page]||[];
+ if(!l.length){el.textContent="Nenhum exercício nesta página. Use “+ Novo”.";return;}
+ l.forEach((e,i)=>{const b=document.createElement("button");b.className=i===S.sel?"on":"";b.innerHTML=e.n+"<small>"+showC(e)+"</small>";b.onclick=()=>{S.sel=i;renderEx();renderEditor();touch();};el.appendChild(b);});}
+function renderEditor(){
+ const e=curEx();const g=$("#egrid");g.innerHTML="";
+ $("#exname").value=e?e.n:"";$("#exbars").value=e?e.bars:1;$("#extext").value=e?show(e):"";$("#exbeats").value=e?(e.beats||4):4;
+ if(!e)return;
+ const L=(e.beats||4)*4;
+ for(let b=0;b<e.bars;b++){const row=document.createElement("div");row.className="grid";row.style.gridTemplateColumns="repeat("+L+",1fr)";
+  for(let i=0;i<L;i++){const c=document.createElement("span");const idx=b*L+i;const h=exHit(e,b,i);
+   if(h!==null){const l=limb(S.mode,h,i,b,0);c.className=l;c.textContent=l;}else c.textContent=e.p[idx]==="-"?"–":((i%4===0)?(i/4+1):"·");
+   c.onclick=()=>{e.p=e.p.slice(0,idx)+(e.p[idx]==="1"?"0":"1")+e.p.slice(idx+1);fixP(e);renderEditor();renderEx();touch();};row.appendChild(c);}
+  g.appendChild(row);}
+}
+function norm(txt,e){const n=e.bars*(e.beats||4)*4;let q=txt.replace(/\s/g,"").replace(/[^xX1\-]/g,"0").replace(/[xX]/g,"1");q=q.slice(0,n).padEnd(n,"0");const t={p:q,bars:e.bars,beats:e.beats};fixP(t);return t.p;}
+$("#exname").oninput=e=>{const x=curEx();if(x){x.n=e.target.value||"Sem nome";renderEx();touch();}};
+$("#exbeats").onchange=e=>{const x=curEx();if(!x)return;x.beats=+e.target.value;x.p=norm(x.p,x);renderEditor();renderEx();touch();};
+$("#exbars").onchange=e=>{const x=curEx();if(!x)return;x.bars=+e.target.value;x.p=norm(x.p,x);renderEditor();renderEx();touch();};
+$("#extext").onchange=e=>{const x=curEx();if(!x)return;x.p=norm(e.target.value,x);renderEditor();renderEx();touch();};
+$("#exnew").onclick=()=>{const l=D[S.page]=D[S.page]||[];l.push({n:"Exercício "+(l.length+1),beats:4,bars:1,p:"0".repeat(16)});S.sel=l.length-1;renderEx();renderEditor();touch();};
+$("#exdup").onclick=()=>{const x=curEx();if(!x)return;const l=D[S.page];l.splice(S.sel+1,0,{n:x.n+" (cópia)",beats:x.beats||4,bars:x.bars,p:x.p});S.sel++;renderEx();renderEditor();touch();};
+$("#exclr").onclick=()=>{const x=curEx();if(!x)return;x.p="0".repeat(x.bars*(x.beats||4)*4);renderEditor();renderEx();touch();};
+$("#exdel").onclick=()=>{const l=D[S.page];if(!l||!l.length)return;if(!confirm("Excluir este exercício?"))return;l.splice(S.sel,1);S.sel=Math.max(0,S.sel-1);renderEx();renderEditor();touch();};
+$("#mode").onchange=e=>{S.mode=e.target.value;renderEditor();renderScores();touch();};
+$("#view").onchange=e=>{S.view=e.target.value;renderScores();save();};
+$("#menu").onclick=()=>openDrawer(true);$("#dclose").onclick=$("#backdrop").onclick=()=>openDrawer(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")openDrawer(false);});
+$("#fs").onclick=()=>{const r=$("#read");r.classList.toggle("full");$("#fs").textContent=r.classList.contains("full")?"✕ Fechar":"⛶ Tela cheia";};
+$("#gbars").onchange=e=>{S.gBars=+e.target.value;touch();};
+$("#reps").onchange=e=>{S.reps=+e.target.value;touch();};
+function setWhole(v){S.whole=v;$("#whole").checked=v;$("#whole2").checked=v;touch();}
+$("#whole").onchange=e=>setWhole(e.target.checked);$("#whole2").onchange=e=>setWhole(e.target.checked);
+$("#hatOn").onchange=e=>{S.hatOn=e.target.checked;save();};
+$("#chordOn").onchange=e=>{S.chordOn=e.target.checked;save();};
+function setBpm(v){S.bpm=+v;["#bpm","#bpm2"].forEach(i=>$(i).value=S.bpm);["#bpmv","#bpmv2"].forEach(i=>$(i).textContent=S.bpm);save();}
+$("#bpm").oninput=e=>setBpm(e.target.value);$("#bpm2").oninput=e=>setBpm(e.target.value);
+$("#vd").oninput=e=>{S.vd=+e.target.value;if(drumG)drumG.gain.value=S.vd;save();};
+$("#vc").oninput=e=>{S.vc=+e.target.value;if(chordG)chordG.gain.value=S.vc;save();};
+$("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="pozzoli-exercicios.json";a.click();};
+$("#imp").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(typeof j==="object"&&j){D=j;S.sel=0;renderEx();renderEditor();touch();}}catch(x){alert("Arquivo inválido");}};r.readAsText(f);};
+$("#rst").onclick=()=>{if(!confirm("Voltar à série original do MIDI? Seus exercícios serão apagados."))return;D=models();S.sel=0;renderEx();renderEditor();touch();};
+
+// init
+setBpm(S.bpm);$("#view").value=S.view;$("#mode").value=S.mode;$("#gbars").value=S.gBars;$("#reps").value=S.reps;
+$("#whole").checked=S.whole;$("#whole2").checked=S.whole;$("#hatOn").checked=S.hatOn;$("#chordOn").checked=S.chordOn;$("#vd").value=S.vd;$("#vc").value=S.vc;
+renderStyles();renderKeys();renderChordSel();renderPages();renderEx();renderEditor();
+})();
+</script>
+</body>
+</html>
